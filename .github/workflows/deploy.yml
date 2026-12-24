@@ -22,3 +22,22 @@ jobs:
         run: |
           echo "W17DEP context GITHUB_REF=[$GITHUB_REF] GITHUB_SHA=$GITHUB_SHA GITHUB_WORKFLOW_REF=[$GITHUB_WORKFLOW_REF]"
           node deploy.js
+  deploy_reviewed:
+    if: github.event.deployment.environment == 'prod-reviewed'
+    runs-on: ubuntu-latest
+    environment: prod-reviewed
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: deploy
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          echo "W17DEP context GITHUB_REF=[$GITHUB_REF] GITHUB_SHA=$GITHUB_SHA GITHUB_WORKFLOW_REF=[$GITHUB_WORKFLOW_REF]"
+          node deploy.js
